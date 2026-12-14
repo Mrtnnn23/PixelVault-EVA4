@@ -1,0 +1,328 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}Editar videojuego | PixelVault{% endblock %}
+
+{% block contenido %}
+<section class="pv-create pv-edit">
+    <div class="pv-create-shell">
+
+        <!-- ENCABEZADO -->
+        <div class="pv-create-top">
+            <div>
+                <p class="pv-create-breadcrumb">
+                    <a href="{% url 'inventario' %}">Inventario</a>
+                    / Editar registro
+                </p>
+
+                <h1 class="pv-create-title">Editar videojuego</h1>
+
+                <p class="pv-create-subtitle">
+                    Actualiza la información, el stock o la portada del videojuego.
+                </p>
+            </div>
+
+            <span class="pv-edit-reference">
+                Registro PV-{{ formulario.instance.id|stringformat:"03d" }}
+            </span>
+        </div>
+
+        <!-- FORMULARIO -->
+        <form method="POST" enctype="multipart/form-data" class="pv-create-form">
+            {% csrf_token %}
+
+            <div class="pv-create-grid">
+
+                <!-- INFORMACIÓN DEL VIDEOJUEGO -->
+                <div class="pv-create-card pv-create-main-card">
+
+                    <div class="pv-create-card-head">
+                        <div class="pv-create-card-title-wrap">
+
+                            <div class="pv-create-icon-box">🎮</div>
+
+                            <div>
+                                <h2>Información del videojuego</h2>
+                                <p>Modifica los datos del producto físico.</p>
+                            </div>
+
+                        </div>
+
+                        <span class="pv-create-required">
+                            * Campos obligatorios
+                        </span>
+                    </div>
+
+                    <div class="pv-create-divider"></div>
+
+                    <!-- TÍTULO -->
+                    <div class="pv-create-field">
+                        <label for="{{ formulario.titulo.id_for_label }}">
+                            Título del videojuego *
+                        </label>
+
+                        {{ formulario.titulo }}
+
+                        <small>
+                            Utiliza el nombre completo del videojuego.
+                        </small>
+
+                        {% if formulario.titulo.errors %}
+                            <div class="pv-create-error">
+                                {{ formulario.titulo.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- PLATAFORMA Y GÉNERO -->
+                    <div class="pv-create-row">
+
+                        <div class="pv-create-field">
+                            <label for="{{ formulario.plataforma.id_for_label }}">
+                                Plataforma *
+                            </label>
+
+                            {{ formulario.plataforma }}
+
+                            {% if formulario.plataforma.errors %}
+                                <div class="pv-create-error">
+                                    {{ formulario.plataforma.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="pv-create-field">
+                            <label for="{{ formulario.genero.id_for_label }}">
+                                Género *
+                            </label>
+
+                            {{ formulario.genero }}
+
+                            {% if formulario.genero.errors %}
+                                <div class="pv-create-error">
+                                    {{ formulario.genero.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                    </div>
+
+                    <!-- PRECIO Y STOCK -->
+                    <div class="pv-create-row">
+
+                        <div class="pv-create-field">
+                            <label for="{{ formulario.precio.id_for_label }}">
+                                Precio *
+                            </label>
+
+                            {{ formulario.precio }}
+
+                            <small>Precio unitario en pesos chilenos.</small>
+
+                            {% if formulario.precio.errors %}
+                                <div class="pv-create-error">
+                                    {{ formulario.precio.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="pv-create-field">
+                            <label for="{{ formulario.stock.id_for_label }}">
+                                Stock disponible *
+                            </label>
+
+                            {{ formulario.stock }}
+
+                            <small>
+                                Cantidad de copias físicas disponibles.
+                            </small>
+
+                            {% if formulario.stock.errors %}
+                                <div class="pv-create-error">
+                                    {{ formulario.stock.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                    </div>
+
+                    <div class="pv-create-info-box">
+                        <span class="pv-create-info-icon">ⓘ</span>
+
+                        <p>
+                            Los cambios se actualizarán en el registro
+                            existente de tu inventario.
+                        </p>
+                    </div>
+
+                </div>
+
+                <!-- COLUMNA DERECHA -->
+                <div class="pv-create-side">
+
+                    <div class="pv-create-card">
+
+                        <h2 class="pv-create-side-title">
+                            Imagen de portada
+                        </h2>
+
+                        <div class="pv-create-upload-box">
+
+                            <div class="pv-create-upload-ui">
+
+                                <!-- PORTADA ACTUAL -->
+                                {% if formulario.instance.portada %}
+
+                                    <img
+                                        id="pv-edit-preview"
+                                        class="pv-create-preview pv-edit-has-image"
+                                        src="{{ formulario.instance.portada.url }}"
+                                        alt="Portada actual del videojuego"
+                                    >
+
+                                {% else %}
+
+                                    <img
+                                        id="pv-edit-preview"
+                                        class="pv-create-preview"
+                                        alt="Vista previa de portada"
+                                    >
+
+                                {% endif %}
+
+                                <!-- MENSAJE SI NO HAY PORTADA -->
+                                <div
+                                    id="pv-edit-placeholder"
+                                    class="pv-create-upload-placeholder"
+                                    {% if formulario.instance.portada %}style="display:none;"{% endif %}
+                                >
+                                    <div class="pv-create-upload-icon">🖼️</div>
+
+                                    <h3>Selecciona una portada</h3>
+
+                                    <p>Haz clic para elegir una imagen</p>
+
+                                    <span class="pv-create-upload-btn">
+                                        Seleccionar imagen
+                                    </span>
+                                </div>
+
+                            </div>
+
+                            {{ formulario.portada }}
+
+                        </div>
+
+                        {% if formulario.portada.errors %}
+                            <div class="pv-create-error">
+                                {{ formulario.portada.errors }}
+                            </div>
+                        {% endif %}
+
+                        <p class="pv-create-upload-help" id="pv-edit-file-name">
+                            Haz clic sobre la imagen para reemplazarla.
+                            Si no seleccionas otra, se conservará la actual.
+                        </p>
+
+                    </div>
+
+                    <div class="pv-create-card pv-create-tip-card">
+                        <div class="pv-create-tip-icon">✦</div>
+
+                        <p>
+                            Puedes actualizar el precio y el stock
+                            sin necesidad de cambiar la portada.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- MENSAJE INFERIOR -->
+            <div class="pv-create-note">
+
+                <div class="pv-create-note-icon">✓</div>
+
+                <div>
+                    <strong>Estás editando un registro existente</strong>
+
+                    <p>
+                        Al guardar, se actualizará este videojuego
+                        sin crear uno nuevo.
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- BOTONES -->
+            <div class="pv-create-footer">
+
+                <p class="pv-create-footer-text">
+                    Los cambios solo se aplicarán al guardar.
+                </p>
+
+                <div class="pv-create-actions">
+
+                    <a
+                        href="{% url 'inventario' %}"
+                        class="pv-create-btn pv-create-btn-secondary"
+                    >
+                        Cancelar
+                    </a>
+
+                    <button
+                        type="submit"
+                        class="pv-create-btn pv-create-btn-primary"
+                    >
+                        Guardar cambios
+                    </button>
+
+                </div>
+            </div>
+
+        </form>
+    </div>
+</section>
+
+<!-- VISTA PREVIA DE LA PORTADA -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const archivo = document.querySelector(
+        '.pv-edit .pv-create-upload-box input[type="file"]'
+    );
+
+    const imagen = document.getElementById('pv-edit-preview');
+    const mensaje = document.getElementById('pv-edit-placeholder');
+    const nombreArchivo = document.getElementById('pv-edit-file-name');
+
+    if (archivo) {
+
+        archivo.addEventListener('change', function () {
+
+            if (this.files && this.files[0]) {
+
+                const archivoSeleccionado = this.files[0];
+
+                nombreArchivo.textContent =
+                    'Nueva portada: ' + archivoSeleccionado.name;
+
+                if (archivoSeleccionado.type.startsWith('image/')) {
+
+                    const lector = new FileReader();
+
+                    lector.onload = function (evento) {
+                        imagen.src = evento.target.result;
+                        imagen.style.display = 'block';
+                        mensaje.style.display = 'none';
+                    };
+
+                    lector.readAsDataURL(archivoSeleccionado);
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

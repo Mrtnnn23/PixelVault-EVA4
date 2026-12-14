@@ -1,0 +1,237 @@
+
+{% extends 'base.html' %}
+
+{% block contenido %}
+
+<style>
+    .pv-comprobante {
+        max-width: 850px;
+        margin: 45px auto;
+    }
+
+    .pv-comprobante-card {
+        background: #1b1630;
+        border: 1px solid #49336f;
+        border-radius: 20px;
+        padding: 35px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+    }
+
+    .pv-comprobante-icono {
+        font-size: 55px;
+        text-align: center;
+        margin-bottom: 15px;
+    }
+
+    .pv-comprobante-titulo {
+        font-size: 30px;
+        font-weight: 800;
+        color: white;
+        text-align: center;
+    }
+
+    .pv-comprobante-subtitulo {
+        color: #aaa0bd;
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .pv-comprobante-datos {
+        background: #110e21;
+        border: 1px solid #38304e;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 25px;
+    }
+
+    .pv-comprobante-datos p {
+        color: #b9b0ca;
+        margin-bottom: 10px;
+    }
+
+    .pv-comprobante-datos strong {
+        color: white;
+    }
+
+    .pv-comprobante-tabla {
+        width: 100%;
+        color: white;
+        margin-bottom: 25px;
+    }
+
+    .pv-comprobante-tabla th {
+        background: #29213e;
+        color: #d3bfff;
+        padding: 14px;
+        border-bottom: 1px solid #49336f;
+    }
+
+    .pv-comprobante-tabla td {
+        padding: 14px;
+        border-bottom: 1px solid #38304e;
+        color: #e5ddf1;
+    }
+
+    .pv-comprobante-total {
+        background: #29213e;
+        border-radius: 12px;
+        padding: 22px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .pv-comprobante-total span {
+        font-size: 20px;
+        font-weight: 700;
+    }
+
+    .pv-comprobante-total strong {
+        font-size: 30px;
+        color: #b694ff;
+    }
+
+    .pv-comprobante-boton {
+        display: block;
+        text-align: center;
+        background: #7949de;
+        color: white;
+        text-decoration: none;
+        padding: 14px;
+        border-radius: 10px;
+        font-weight: 700;
+    }
+
+    .pv-comprobante-boton:hover {
+        background: #9569ed;
+        color: white;
+    }
+
+    @media (max-width: 576px) {
+        .pv-comprobante-card {
+            padding: 20px;
+        }
+
+        .pv-comprobante-tabla {
+            font-size: 12px;
+        }
+
+        .pv-comprobante-tabla td,
+        .pv-comprobante-tabla th {
+            padding: 8px;
+        }
+    }
+</style>
+
+<div class="pv-comprobante">
+
+    <div class="pv-comprobante-card">
+
+        <div class="pv-comprobante-icono">
+            ✅
+        </div>
+
+        <h1 class="pv-comprobante-titulo">
+            ¡Compra realizada!
+        </h1>
+
+        <p class="pv-comprobante-subtitulo">
+            Tu compra fue registrada correctamente en PixelVault.
+        </p>
+
+        <!-- INFORMACIÓN DEL PEDIDO -->
+        <div class="pv-comprobante-datos">
+
+            <p>
+                <strong>Número de pedido:</strong>
+                #{{ pedido.id }}
+            </p>
+
+            <p>
+                <strong>Cliente:</strong>
+                {{ pedido.cliente.username }}
+            </p>
+
+            <p>
+                <strong>Fecha:</strong>
+                {{ pedido.fecha|date:"d/m/Y H:i" }}
+            </p>
+
+            <p class="mb-0">
+                <strong>Estado:</strong>
+                Compra registrada
+            </p>
+
+        </div>
+
+        <h4 class="mb-3">
+            Detalle de la compra
+        </h4>
+
+        <!-- VIDEOJUEGOS COMPRADOS -->
+        <div class="table-responsive">
+
+            <table class="pv-comprobante-tabla">
+
+                <thead>
+                    <tr>
+                        <th>Videojuego</th>
+                        <th>Cantidad</th>
+                        <th>Precio</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for detalle in detalles %}
+
+                    <tr>
+                        <td>
+                            {{ detalle.videojuego.titulo }}
+                        </td>
+
+                        <td>
+                            {{ detalle.cantidad }}
+                        </td>
+
+                        <td>
+                            ${{ detalle.precioUnitario|floatformat:0 }}
+                        </td>
+
+                        <td>
+                            ${{ detalle.subtotal|floatformat:0 }}
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- TOTAL -->
+        <div class="pv-comprobante-total">
+
+            <span>Total pagado</span>
+
+            <strong>
+                ${{ pedido.total|floatformat:0 }}
+            </strong>
+
+        </div>
+
+        <a href="{% url 'inventario' %}"
+           class="pv-comprobante-boton">
+            Volver al inventario
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

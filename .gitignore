@@ -1,0 +1,13 @@
+# Entorno y archivos locales
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.vscode/
+.env
+.env.*
+*.sqlite3
+*.sql
+*.log
+# Captura original con credenciales
+04_login_jwt_200.png

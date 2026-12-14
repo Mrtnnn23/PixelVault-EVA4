@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}Agregar videojuego | PixelVault{% endblock %}
+
+{% block contenido %}
+<section class="pv-create">
+    <div class="pv-create-shell">
+
+        <div class="pv-create-top">
+            <div>
+                <p class="pv-create-breadcrumb">Inventario / Nuevo registro</p>
+                <h1 class="pv-create-title">Agregar videojuego</h1>
+                <p class="pv-create-subtitle">
+                    Amplía tu catálogo. Completa los datos del videojuego y añade su portada.
+                </p>
+            </div>
+
+            <a href="{% url 'crear' %}" class="pv-create-mini-btn">+ Nuevo registro</a>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data" class="pv-create-form">
+            {% csrf_token %}
+
+            <div class="pv-create-grid">
+
+                <!-- COLUMNA IZQUIERDA -->
+                <div class="pv-create-card pv-create-main-card">
+                    <div class="pv-create-card-head">
+                        <div class="pv-create-card-title-wrap">
+                            <div class="pv-create-icon-box">🎮</div>
+                            <div>
+                                <h2>Información del videojuego</h2>
+                                <p>Datos del producto físico en tu inventario.</p>
+                            </div>
+                        </div>
+
+                        <span class="pv-create-required">* Campos obligatorios</span>
+                    </div>
+
+                    <div class="pv-create-divider"></div>
+
+                    <div class="pv-create-field">
+                        <label for="{{ formulario.titulo.id_for_label }}">Título del videojuego *</label>
+                        {{ formulario.titulo }}
+                        <small>Usa el nombre completo que aparece en la portada.</small>
+                        {% if formulario.titulo.errors %}
+                            <div class="pv-create-error">{{ formulario.titulo.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="pv-create-row">
+                        <div class="pv-create-field">
+                            <label for="{{ formulario.plataforma.id_for_label }}">Plataforma *</label>
+                            {{ formulario.plataforma }}
+                            {% if formulario.plataforma.errors %}
+                                <div class="pv-create-error">{{ formulario.plataforma.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="pv-create-field">
+                            <label for="{{ formulario.genero.id_for_label }}">Género *</label>
+                            {{ formulario.genero }}
+                            {% if formulario.genero.errors %}
+                                <div class="pv-create-error">{{ formulario.genero.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="pv-create-row">
+                        <div class="pv-create-field">
+                            <label for="{{ formulario.precio.id_for_label }}">Precio *</label>
+                            {{ formulario.precio }}
+                            <small>Precio unitario de venta.</small>
+                            {% if formulario.precio.errors %}
+                                <div class="pv-create-error">{{ formulario.precio.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="pv-create-field">
+                            <label for="{{ formulario.stock.id_for_label }}">Stock disponible *</label>
+                            {{ formulario.stock }}
+                            <small>Cantidad de copias físicas en la tienda.</small>
+                            {% if formulario.stock.errors %}
+                                <div class="pv-create-error">{{ formulario.stock.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="pv-create-info-box">
+                        <span class="pv-create-info-icon">ⓘ</span>
+                        <p>El código del videojuego se generará automáticamente al guardar el registro.</p>
+                    </div>
+                </div>
+
+                <!-- COLUMNA DERECHA -->
+                <div class="pv-create-side">
+                    <div class="pv-create-card">
+                        <h2 class="pv-create-side-title">Imagen de portada</h2>
+
+                        <div class="pv-create-upload-box">
+                            <div class="pv-create-upload-ui">
+                                <img id="pv-create-preview" class="pv-create-preview" src="" alt="Vista previa de portada">
+
+                                <div id="pv-create-placeholder" class="pv-create-upload-placeholder">
+                                    <div class="pv-create-upload-icon">🖼️</div>
+                                    <h3>Arrastra tu portada aquí</h3>
+                                    <p>o selecciona un archivo</p>
+                                    <span class="pv-create-upload-btn">Seleccionar imagen</span>
+                                    <small id="pv-create-file-name">Ningún archivo seleccionado</small>
+                                </div>
+                            </div>
+
+                            {{ formulario.portada }}
+                        </div>
+
+                        {% if formulario.portada.errors %}
+                            <div class="pv-create-error mt-2">{{ formulario.portada.errors }}</div>
+                        {% endif %}
+
+                        <p class="pv-create-upload-help">
+                            JPG, PNG o WEBP. Recomendado: portada vertical.
+                        </p>
+                    </div>
+
+                    <div class="pv-create-card pv-create-tip-card">
+                        <div class="pv-create-tip-icon">✦</div>
+                        <p>Una portada nítida ayuda a tu equipo a identificar cada videojuego de un vistazo.</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="pv-create-note">
+                <div class="pv-create-note-icon">⟲</div>
+                <div>
+                    <strong>Un registro por videojuego y plataforma</strong>
+                    <p>Si ya existe en el catálogo, edita su stock en lugar de crear un duplicado.</p>
+                </div>
+            </div>
+
+            <div class="pv-create-footer">
+                <p class="pv-create-footer-text">Los cambios solo se aplicarán al guardar.</p>
+
+                <div class="pv-create-actions">
+                    <a href="{% url 'inventario' %}" class="pv-create-btn pv-create-btn-secondary">Cancelar</a>
+                    <button type="submit" class="pv-create-btn pv-create-btn-primary">Guardar videojuego</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const fileInput = document.querySelector('.pv-create-upload-box input[type="file"]');
+    const fileName = document.getElementById('pv-create-file-name');
+    const preview = document.getElementById('pv-create-preview');
+    const placeholder = document.getElementById('pv-create-placeholder');
+
+    if (fileInput) {
+        fileInput.addEventListener('change', function () {
+            if (this.files && this.files[0]) {
+                const file = this.files[0];
+                fileName.textContent = file.name;
+
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        preview.src = e.target.result;
+                        preview.style.display = 'block';
+                        placeholder.style.display = 'none';
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

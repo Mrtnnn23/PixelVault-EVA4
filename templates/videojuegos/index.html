@@ -1,0 +1,817 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}Inventario | PixelVault{% endblock %}
+
+{% block contenido %}
+
+<style>
+    /* BOTONES SEGÚN EL TIPO DE USUARIO */
+
+    .pv-inventory-card-actions.pv-actions-admin {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .pv-inventory-card-actions.pv-actions-cliente {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .pv-inventory-card-actions > a,
+    .pv-inventory-card-actions > form {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .pv-inventory-card-actions .pv-inventory-edit,
+    .pv-inventory-card-actions .pv-inventory-delete {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .pv-inventory-buy {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        padding: 12px;
+        background: #7949de;
+        border: 1px solid #9569ed;
+        border-radius: 10px;
+        color: white;
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: background 0.2s ease;
+    }
+
+    .pv-inventory-buy:hover {
+        background: #9569ed;
+        color: white;
+    }
+
+    .pv-inventory-buy .pv-inventory-icon {
+        width: 17px;
+        height: 17px;
+    }
+
+    .pv-inventory-buy--disabled {
+        background: #292536;
+        border-color: #443a56;
+        color: #a9a0bc;
+        cursor: not-allowed;
+    }
+
+    .pv-inventory-buy--disabled:hover {
+        background: #292536;
+        color: #a9a0bc;
+    }
+</style>
+
+<section class="pv-inventory" data-pv-inventory>
+
+    <!-- ICONOS -->
+    <svg class="pv-inventory-sprite"
+         xmlns="http://www.w3.org/2000/svg"
+         aria-hidden="true">
+
+        <symbol id="pv-icon-games" viewBox="0 0 24 24">
+            <path d="M4 5v14M9 5v14M14 9v10M19 5l2 14"/>
+        </symbol>
+
+        <symbol id="pv-icon-boxes" viewBox="0 0 24 24">
+            <path d="m12 2 4 2.5v5L12 12 8 9.5v-5L12 2ZM5 12l4 2.5v5L5 22l-4-2.5v-5L5 12Zm14 0 4 2.5v5L19 22l-4-2.5v-5l4-2.5Z"/>
+        </symbol>
+
+        <symbol id="pv-icon-controller" viewBox="0 0 24 24">
+            <path d="M6 9h12a3 3 0 0 1 2.9 2.2l1 6A2.8 2.8 0 0 1 17.4 20l-2.9-2H9.5l-2.9 2a2.8 2.8 0 0 1-4.5-2.8l1-6A3 3 0 0 1 6 9Z"/>
+            <path d="M7 12v5m-2.5-2.5h5M16 13h.01M19 15h.01"/>
+        </symbol>
+
+        <symbol id="pv-icon-warning" viewBox="0 0 24 24">
+            <path d="m12 3 10 18H2L12 3Z"/>
+            <path d="M12 9v5M12 17h.01"/>
+        </symbol>
+
+        <symbol id="pv-icon-search" viewBox="0 0 24 24">
+            <circle cx="10.8" cy="10.8" r="6.8"/>
+            <path d="m16 16 5 5"/>
+        </symbol>
+
+        <symbol id="pv-icon-grid" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/>
+            <rect x="14" y="14" width="7" height="7" rx="1"/>
+        </symbol>
+
+        <symbol id="pv-icon-list" viewBox="0 0 24 24">
+            <path d="M9 6h12M9 12h12M9 18h12M3 6h.01M3 12h.01M3 18h.01"/>
+        </symbol>
+
+        <symbol id="pv-icon-edit" viewBox="0 0 24 24">
+            <path d="M12 20h9M4 16l-1 5 5-1L20 8a2 2 0 0 0-4-4L4 16Z"/>
+        </symbol>
+
+        <symbol id="pv-icon-trash" viewBox="0 0 24 24">
+            <path d="M3 6h18M8 6V4h8v2M5 6l1 15h12l1-15M10 10v7M14 10v7"/>
+        </symbol>
+
+        <symbol id="pv-icon-plus" viewBox="0 0 24 24">
+            <path d="M12 4v16M4 12h16"/>
+        </symbol>
+
+        <symbol id="pv-icon-package" viewBox="0 0 24 24">
+            <path d="m12 2 9 5v10l-9 5-9-5V7l9-5ZM3 7l9 5 9-5M12 12v10"/>
+        </symbol>
+
+        <symbol id="pv-icon-cart" viewBox="0 0 24 24">
+            <circle cx="9" cy="20" r="1"/>
+            <circle cx="19" cy="20" r="1"/>
+            <path d="M2 3h2l2.5 12h13l2-9H5"/>
+        </symbol>
+
+    </svg>
+
+
+    <!-- CABECERA -->
+    <header class="pv-inventory-header">
+
+        <div>
+            <p class="pv-inventory-eyebrow">
+                PIXELVAULT / CATÁLOGO
+            </p>
+
+            {% if user.is_staff %}
+
+                <h1>Inventario de videojuegos</h1>
+
+                <p class="pv-inventory-subtitle">
+                    Tu catálogo físico, organizado y listo para gestionar.
+                </p>
+
+            {% else %}
+
+                <h1>Catálogo de videojuegos</h1>
+
+                <p class="pv-inventory-subtitle">
+                    Explora los videojuegos disponibles
+                    y encuentra tu próximo juego.
+                </p>
+
+            {% endif %}
+        </div>
+
+
+        <!-- SOLO ADMINISTRADOR -->
+        {% if user.is_staff %}
+
+            <a class="pv-inventory-add"
+               href="{% url 'crear' %}">
+
+                <svg class="pv-inventory-icon" aria-hidden="true">
+                    <use href="#pv-icon-plus"/>
+                </svg>
+
+                Registrar nuevo videojuego
+            </a>
+
+        {% endif %}
+
+    </header>
+
+
+    <div class="pv-inventory-summary"
+         aria-label="Resumen del inventario">
+
+        <div class="pv-inventory-summary-item">
+
+            <svg class="pv-inventory-icon pv-inventory-purple"
+                 aria-hidden="true">
+                <use href="#pv-icon-games"/>
+            </svg>
+
+            <strong>{{ cantidadJuegos }}</strong>
+
+            <span>videojuegos registrados</span>
+
+        </div>
+
+        <div class="pv-inventory-summary-item">
+
+            <svg class="pv-inventory-icon pv-inventory-blue"
+                 aria-hidden="true">
+                <use href="#pv-icon-boxes"/>
+            </svg>
+
+            <strong>{{ unidades }}</strong>
+
+            <span>unidades disponibles</span>
+
+        </div>
+
+        <div class="pv-inventory-summary-item">
+
+            <svg class="pv-inventory-icon pv-inventory-purple"
+                 aria-hidden="true">
+                <use href="#pv-icon-controller"/>
+            </svg>
+
+            <strong>{{ cantidadPlataformas }}</strong>
+
+            <span>plataformas</span>
+
+        </div>
+
+        <div class="pv-inventory-summary-item">
+
+            <svg class="pv-inventory-icon pv-inventory-amber"
+                 aria-hidden="true">
+                <use href="#pv-icon-warning"/>
+            </svg>
+
+            <strong>{{ cantidadBajo }}</strong>
+
+            <span>videojuegos con stock bajo</span>
+
+        </div>
+
+    </div>
+
+    <div class="pv-inventory-toolbar">
+
+        <label class="pv-inventory-search">
+
+            <svg class="pv-inventory-icon" aria-hidden="true">
+                <use href="#pv-icon-search"/>
+            </svg>
+
+            <input id="pvInventorySearch"
+                   type="search"
+                   placeholder="Buscar por título o código PV-..."
+                   aria-label="Buscar videojuego"
+                   autocomplete="off">
+
+        </label>
+
+
+        <select id="pvInventoryPlatform"
+                class="pv-inventory-select"
+                aria-label="Filtrar por plataforma">
+
+            <option value="">Todas las plataformas</option>
+
+            {% for plataforma in plataformas %}
+
+                <option value="{{ plataforma }}">
+                    {{ plataforma }}
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+        <select id="pvInventoryGenre"
+                class="pv-inventory-select"
+                aria-label="Filtrar por género">
+
+            <option value="">Todos los géneros</option>
+
+            {% for genero in generos %}
+
+                <option value="{{ genero }}">
+                    {{ genero }}
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+
+        <div class="pv-inventory-toggle"
+             role="group"
+             aria-label="Modo de visualización">
+
+            <button type="button"
+                    id="pvInventoryGridButton"
+                    class="pv-inventory-toggle-btn is-active"
+                    aria-label="Ver cuadrícula"
+                    aria-pressed="true"
+                    title="Cuadrícula">
+
+                <svg class="pv-inventory-icon" aria-hidden="true">
+                    <use href="#pv-icon-grid"/>
+                </svg>
+
+            </button>
+
+            <button type="button"
+                    id="pvInventoryListButton"
+                    class="pv-inventory-toggle-btn"
+                    aria-label="Ver lista"
+                    aria-pressed="false"
+                    title="Lista">
+
+                <svg class="pv-inventory-icon" aria-hidden="true">
+                    <use href="#pv-icon-list"/>
+                </svg>
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <div class="pv-inventory-resultbar">
+
+        <p id="pvInventoryCount">
+            Mostrando {{ cantidadJuegos }}
+            de {{ cantidadJuegos }} videojuegos
+        </p>
+
+        <label class="pv-inventory-sort-label"
+               for="pvInventorySort">
+
+            Ordenar por:
+
+            <select id="pvInventorySort"
+                    aria-label="Ordenar videojuegos">
+
+                <option value="registro">Orden de registro</option>
+                <option value="recientes">Más recientes</option>
+                <option value="titulo">Título (A-Z)</option>
+                <option value="precioMenor">Menor precio</option>
+                <option value="precioMayor">Mayor precio</option>
+                <option value="stock">Menor stock</option>
+
+            </select>
+
+        </label>
+
+    </div>
+
+
+    <div id="pvInventoryGrid" class="pv-inventory-grid">
+
+        {% for videojuego in videojuegos %}
+
+            <article
+                class="pv-inventory-card {% if videojuego.stock < 5 %}pv-inventory-card--low{% endif %}"
+                data-id="{{ videojuego.id }}"
+                data-titulo="{{ videojuego.titulo }}"
+                data-referencia="PV-{{ videojuego.id|stringformat:'03d' }}"
+                data-plataforma="{{ videojuego.plataforma }}"
+                data-genero="{{ videojuego.genero }}"
+                data-precio="{{ videojuego.precio|stringformat:'.2f' }}"
+                data-stock="{{ videojuego.stock }}">
+
+                <div class="pv-inventory-card-main">
+
+                    <div class="pv-inventory-cover-block">
+
+                        <div class="pv-inventory-cover">
+
+                            {% if videojuego.portada %}
+
+                                <img src="{{ videojuego.portada.url }}"
+                                     alt="Portada de {{ videojuego.titulo }}"
+                                     loading="lazy">
+
+                            {% else %}
+
+                                <div class="pv-inventory-cover-empty"
+                                     aria-label="Sin portada">
+
+                                    <svg class="pv-inventory-icon"
+                                         aria-hidden="true">
+                                        <use href="#pv-icon-controller"/>
+                                    </svg>
+
+                                    <span>Sin portada</span>
+
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+                        <small>
+                            PV-{{ videojuego.id|stringformat:'03d' }}
+                        </small>
+
+                    </div>
+
+
+                    <div class="pv-inventory-card-details">
+
+                        <span class="pv-inventory-platform {% if 'PlayStation' in videojuego.plataforma %}pv-inventory-platform--ps{% elif 'Xbox' in videojuego.plataforma %}pv-inventory-platform--xbox{% elif 'Nintendo' in videojuego.plataforma %}pv-inventory-platform--switch{% endif %}">
+                            {{ videojuego.plataforma }}
+                        </span>
+
+                        <h2 title="{{ videojuego.titulo }}">
+                            {{ videojuego.titulo }}
+                        </h2>
+
+                        <p class="pv-inventory-genre">
+                            {{ videojuego.genero }}
+                        </p>
+
+                        <div class="pv-inventory-price"
+                             data-format-price="{{ videojuego.precio|stringformat:'.2f' }}">
+                            ${{ videojuego.precio|floatformat:0 }}
+                        </div>
+
+
+                        {% if videojuego.stock < 5 %}
+
+                            <p class="pv-inventory-stock pv-inventory-stock--low">
+
+                                <svg class="pv-inventory-icon"
+                                     aria-hidden="true">
+                                    <use href="#pv-icon-warning"/>
+                                </svg>
+
+                                {{ videojuego.stock }} unidades · Stock bajo
+
+                            </p>
+
+                        {% else %}
+
+                            <p class="pv-inventory-stock pv-inventory-stock--ok">
+
+                                <svg class="pv-inventory-icon"
+                                     aria-hidden="true">
+                                    <use href="#pv-icon-package"/>
+                                </svg>
+
+                                {{ videojuego.stock }} unidades disponibles
+
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+
+                <!-- BOTONES SEGÚN USUARIO -->
+                <div class="pv-inventory-card-actions {% if user.is_staff %}pv-actions-admin{% else %}pv-actions-cliente{% endif %}">
+
+                    {% if user.is_staff %}
+
+                        <!-- ADMINISTRADOR: EDITAR -->
+                        <a href="{% url 'editar' videojuego.id %}"
+                           class="pv-inventory-edit">
+
+                            <svg class="pv-inventory-icon"
+                                 aria-hidden="true">
+                                <use href="#pv-icon-edit"/>
+                            </svg>
+
+                            Editar
+
+                        </a>
+
+
+                        <!-- ADMINISTRADOR: ELIMINAR -->
+                        <form method="post"
+                              action="{% url 'eliminar' videojuego.id %}"
+                              class="pv-inventory-delete-form"
+                              data-titulo="{{ videojuego.titulo }}">
+
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="pv-inventory-delete">
+
+                                <svg class="pv-inventory-icon"
+                                     aria-hidden="true">
+                                    <use href="#pv-icon-trash"/>
+                                </svg>
+
+                                Eliminar
+
+                            </button>
+
+                        </form>
+
+                    {% else %}
+
+                        <!-- CLIENTE / VISITANTE: COMPRAR -->
+                        {% if videojuego.stock > 0 %}
+
+                            <a href="{% url 'comprar' videojuego.id %}"
+                               class="pv-inventory-buy">
+
+                                <svg class="pv-inventory-icon"
+                                     aria-hidden="true">
+                                    <use href="#pv-icon-cart"/>
+                                </svg>
+
+                                Comprar videojuego
+
+                            </a>
+
+                        {% else %}
+
+                            <span class="pv-inventory-buy pv-inventory-buy--disabled">
+                                Agotado
+                            </span>
+
+                        {% endif %}
+
+                    {% endif %}
+
+                </div>
+
+            </article>
+
+        {% empty %}
+
+            <!-- CATÁLOGO VACÍO -->
+            <div class="pv-inventory-empty">
+
+                <svg class="pv-inventory-icon"
+                     aria-hidden="true">
+                    <use href="#pv-icon-controller"/>
+                </svg>
+
+                <h2>
+                    Todavía no hay videojuegos
+                </h2>
+
+                {% if user.is_staff %}
+
+                    <p>
+                        Registra tu primer videojuego
+                        para verlo en el inventario.
+                    </p>
+
+                    <a href="{% url 'crear' %}"
+                       class="pv-inventory-add">
+                        Agregar videojuego
+                    </a>
+
+                {% else %}
+
+                    <p>
+                        Pronto tendremos nuevos videojuegos disponibles.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- SIN RESULTADOS DE BÚSQUEDA -->
+    <div id="pvInventoryNoMatches"
+         class="pv-inventory-empty"
+         hidden>
+
+        <svg class="pv-inventory-icon" aria-hidden="true">
+            <use href="#pv-icon-search"/>
+        </svg>
+
+        <h2>No encontramos videojuegos</h2>
+
+        <p>
+            Prueba otro título o cambia los filtros.
+        </p>
+
+        <button type="button"
+                id="pvInventoryClear"
+                class="pv-inventory-clear">
+            Limpiar filtros
+        </button>
+
+    </div>
+
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="pv-inventory-footer">
+
+        <span>
+            Precios en CLP · Stock de tienda física
+        </span>
+
+        <span>
+            PixelVault © 2026
+        </span>
+
+    </footer>
+
+</section>
+
+
+<!-- FUNCIONES DEL CATÁLOGO -->
+<script>
+(function () {
+
+    const pagina = document.querySelector('[data-pv-inventory]');
+    if (!pagina) return;
+
+    const rejilla = pagina.querySelector('#pvInventoryGrid');
+
+    const tarjetas = Array.from(
+        rejilla.querySelectorAll('.pv-inventory-card')
+    );
+
+    const buscador = pagina.querySelector('#pvInventorySearch');
+    const plataforma = pagina.querySelector('#pvInventoryPlatform');
+    const genero = pagina.querySelector('#pvInventoryGenre');
+    const orden = pagina.querySelector('#pvInventorySort');
+    const contador = pagina.querySelector('#pvInventoryCount');
+    const sinResultados = pagina.querySelector('#pvInventoryNoMatches');
+    const botonGrid = pagina.querySelector('#pvInventoryGridButton');
+    const botonLista = pagina.querySelector('#pvInventoryListButton');
+
+
+    // FORMATO CHILENO DE PRECIOS
+    pagina.querySelectorAll('[data-format-price]').forEach(function (precio) {
+
+        const numero = Number(precio.dataset.formatPrice);
+
+        if (Number.isFinite(numero)) {
+
+            precio.textContent = '$' +
+                new Intl.NumberFormat('es-CL', {
+                    maximumFractionDigits: 0
+                }).format(numero);
+
+        }
+
+    });
+
+
+    // NORMALIZAR TEXTO
+    function normalizar(texto) {
+
+        return String(texto || '')
+            .toLocaleLowerCase('es')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '');
+
+    }
+
+
+    // BUSCAR, FILTRAR Y ORDENAR
+    function actualizar() {
+
+        const texto = normalizar(buscador.value.trim());
+
+        const filtroPlataforma = plataforma.value;
+        const filtroGenero = genero.value;
+
+        const visibles = tarjetas.filter(function (tarjeta) {
+
+            const coincideTexto = normalizar(
+                tarjeta.dataset.titulo + ' ' + tarjeta.dataset.referencia
+            ).includes(texto);
+
+            const coincidePlataforma =
+                !filtroPlataforma ||
+                tarjeta.dataset.plataforma === filtroPlataforma;
+
+            const coincideGenero =
+                !filtroGenero ||
+                tarjeta.dataset.genero === filtroGenero;
+
+            return coincideTexto &&
+                   coincidePlataforma &&
+                   coincideGenero;
+
+        });
+
+
+        visibles.sort(function (a, b) {
+
+            if (orden.value === 'recientes')
+                return Number(b.dataset.id) - Number(a.dataset.id);
+
+            if (orden.value === 'titulo')
+                return a.dataset.titulo.localeCompare(
+                    b.dataset.titulo, 'es'
+                );
+
+            if (orden.value === 'precioMenor')
+                return Number(a.dataset.precio) - Number(b.dataset.precio);
+
+            if (orden.value === 'precioMayor')
+                return Number(b.dataset.precio) - Number(a.dataset.precio);
+
+            if (orden.value === 'stock')
+                return Number(a.dataset.stock) - Number(b.dataset.stock);
+
+            return Number(a.dataset.id) - Number(b.dataset.id);
+
+        });
+
+
+        tarjetas.forEach(function (tarjeta) {
+            tarjeta.hidden = !visibles.includes(tarjeta);
+        });
+
+        visibles.forEach(function (tarjeta) {
+            rejilla.appendChild(tarjeta);
+        });
+
+        contador.textContent =
+            'Mostrando ' + visibles.length +
+            ' de ' + tarjetas.length + ' videojuegos';
+
+        sinResultados.hidden =
+            visibles.length > 0 || tarjetas.length === 0;
+
+    }
+
+
+    // EVENTOS DE BUSCADOR Y FILTROS
+    [buscador, plataforma, genero, orden].forEach(function (control) {
+
+        control.addEventListener(
+            control === buscador ? 'input' : 'change',
+            actualizar
+        );
+
+    });
+
+
+    // CAMBIAR ENTRE CUADRÍCULA Y LISTA
+    function modoLista(activar) {
+
+        rejilla.classList.toggle(
+            'pv-inventory-grid--list',
+            activar
+        );
+
+        botonGrid.classList.toggle('is-active', !activar);
+        botonLista.classList.toggle('is-active', activar);
+
+        botonGrid.setAttribute('aria-pressed', String(!activar));
+        botonLista.setAttribute('aria-pressed', String(activar));
+
+    }
+
+    botonGrid.addEventListener('click', function () {
+        modoLista(false);
+    });
+
+    botonLista.addEventListener('click', function () {
+        modoLista(true);
+    });
+
+
+    // LIMPIAR FILTROS
+    pagina.querySelector('#pvInventoryClear')
+        .addEventListener('click', function () {
+
+            buscador.value = '';
+            plataforma.value = '';
+            genero.value = '';
+            orden.value = 'registro';
+
+            actualizar();
+
+        });
+
+
+    // CONFIRMAR ELIMINACIÓN
+    pagina.querySelectorAll('.pv-inventory-delete-form')
+        .forEach(function (formulario) {
+
+            formulario.addEventListener('submit', function (evento) {
+
+                if (!window.confirm(
+                    '¿Seguro que deseas eliminar "' +
+                    formulario.dataset.titulo + '"?'
+                )) {
+
+                    evento.preventDefault();
+
+                }
+
+            });
+
+        });
+
+
+    actualizar();
+
+})();
+</script>
+
+{% endblock %}

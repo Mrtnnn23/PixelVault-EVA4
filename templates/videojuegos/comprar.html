@@ -1,0 +1,228 @@
+{% extends 'base.html' %}
+
+{% block contenido %}
+
+<style>
+    .pv-compra {
+        max-width: 1050px;
+        margin: 45px auto;
+    }
+
+    .pv-compra-titulo {
+        font-size: 30px;
+        font-weight: 800;
+        color: #ffffff;
+        margin-bottom: 8px;
+    }
+
+    .pv-compra-subtitulo {
+        color: #aaa0bd;
+        margin-bottom: 30px;
+    }
+
+    .pv-compra-card {
+        background: #1b1630;
+        border: 1px solid #49336f;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+    }
+
+    .pv-compra-imagen {
+        width: 100%;
+        max-height: 400px;
+        object-fit: contain;
+        border-radius: 14px;
+        background: #110e21;
+    }
+
+    .pv-compra-nombre {
+        font-size: 28px;
+        font-weight: 800;
+        color: white;
+        margin-bottom: 18px;
+    }
+
+    .pv-compra-dato {
+        color: #b9b0ca;
+        margin-bottom: 10px;
+    }
+
+    .pv-compra-dato strong {
+        color: white;
+    }
+
+    .pv-compra-precio {
+        font-size: 34px;
+        font-weight: 800;
+        color: #b694ff;
+        margin: 25px 0;
+    }
+
+    .pv-compra-stock {
+        display: inline-block;
+        padding: 8px 15px;
+        background: #25203e;
+        color: #cbb5ff;
+        border-radius: 9px;
+        margin-bottom: 20px;
+    }
+
+    .pv-compra-form label {
+        color: #ddd5f3;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+
+    .pv-compra-form input {
+        background: #110e21;
+        border: 1px solid #51416b;
+        color: white;
+        padding: 13px;
+        border-radius: 10px;
+    }
+
+    .pv-compra-form input:focus {
+        background: #110e21;
+        color: white;
+        border-color: #9867ff;
+        box-shadow: none;
+    }
+
+    .pv-compra-boton {
+        background: #7949de;
+        color: white;
+        border: none;
+        padding: 14px;
+        border-radius: 10px;
+        font-weight: 700;
+        width: 100%;
+        margin-top: 20px;
+    }
+
+    .pv-compra-boton:hover {
+        background: #9569ed;
+        color: white;
+    }
+
+    .pv-compra-error {
+        color: #ff8c9b;
+        font-size: 14px;
+        margin-top: 8px;
+    }
+
+    .pv-compra-volver {
+        color: #b694ff;
+        text-decoration: none;
+    }
+
+    .pv-compra-volver:hover {
+        color: white;
+    }
+</style>
+
+
+<div class="pv-compra">
+
+    <h1 class="pv-compra-titulo">
+        Comprar videojuego
+    </h1>
+
+    <p class="pv-compra-subtitulo">
+        Revisa los detalles antes de confirmar tu compra.
+    </p>
+
+    <div class="pv-compra-card">
+
+        <div class="row g-4 align-items-center">
+
+            <!-- PORTADA DEL VIDEOJUEGO -->
+            <div class="col-md-5">
+
+                {% if videojuego.portada %}
+                    <img src="{{ videojuego.portada.url }}"
+                         alt="{{ videojuego.titulo }}"
+                         class="pv-compra-imagen">
+                {% endif %}
+
+            </div>
+
+            <!-- INFORMACIÓN DEL VIDEOJUEGO -->
+            <div class="col-md-7">
+
+                <h2 class="pv-compra-nombre">
+                    {{ videojuego.titulo }}
+                </h2>
+
+                <p class="pv-compra-dato">
+                    <strong>Plataforma:</strong>
+                    {{ videojuego.plataforma }}
+                </p>
+
+                <p class="pv-compra-dato">
+                    <strong>Género:</strong>
+                    {{ videojuego.genero }}
+                </p>
+
+                <div class="pv-compra-precio">
+                    ${{ videojuego.precio|floatformat:0 }}
+                </div>
+
+                <div class="pv-compra-stock">
+                    Stock disponible: {{ videojuego.stock }}
+                </div>
+
+                <!-- FORMULARIO DE COMPRA -->
+                {% if videojuego.stock > 0 %}
+
+                    <form method="POST" class="pv-compra-form">
+
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+
+                            <label for="{{ formulario.cantidad.id_for_label }}">
+                                Cantidad que deseas comprar
+                            </label>
+
+                            {{ formulario.cantidad }}
+
+                            {% for error in formulario.cantidad.errors %}
+                                <div class="pv-compra-error">
+                                    {{ error }}
+                                </div>
+                            {% endfor %}
+
+                        </div>
+
+                        <button type="submit"
+                                class="pv-compra-boton">
+                            Confirmar compra
+                        </button>
+
+                    </form>
+
+                {% else %}
+
+                    <div class="alert alert-warning">
+                        Este videojuego está agotado.
+                    </div>
+
+                {% endif %}
+
+                <div class="mt-4">
+                    <a href="{% url 'inventario' %}"
+                       class="pv-compra-volver">
+                        ← Volver al inventario
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

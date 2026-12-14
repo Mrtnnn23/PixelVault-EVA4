@@ -1,0 +1,635 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}Inicio | PixelVault{% endblock %}
+
+{% block contenido %}
+<div class="pv-home">
+
+    <!-- ENCABEZADO -->
+    <header class="pv-home-heading">
+        <div>
+            {% if user.is_staff %}
+                <p class="pv-home-overline">
+                    <span class="pv-home-led"></span>
+                    PIXELVAULT / CENTRO DE CONTROL
+                </p>
+
+                <h2>
+                    Tu espacio de gestión<span class="pv-home-heading-point">.</span>
+                </h2>
+
+                <p class="pv-home-subtitle">
+                    Una vista clara del estado actual de tu inventario.
+                </p>
+            {% else %}
+                <p class="pv-home-overline">
+                    <span class="pv-home-led"></span>
+                    PIXELVAULT / TIENDA DE VIDEOJUEGOS
+                </p>
+
+                <h2>
+                    Encuentra tu próximo juego<span class="pv-home-heading-point">.</span>
+                </h2>
+
+                <p class="pv-home-subtitle">
+                    Explora nuestro catálogo de PlayStation, Xbox y Nintendo.
+                </p>
+            {% endif %}
+        </div>
+
+        <div class="pv-home-heading-mark" aria-hidden="true">
+            <span>PV</span>
+            <small>INVENTORY SYSTEM</small>
+        </div>
+    </header>
+
+
+    <!-- BANNER PRINCIPAL -->
+    <section class="pv-home-hero"
+             aria-labelledby="pv-home-title">
+
+        <div class="pv-home-hero-copy">
+
+            {% if user.is_staff %}
+
+                <!-- VISTA ADMINISTRADOR -->
+                <div class="pv-home-kicker">
+                    <span class="pv-home-kicker-line"></span>
+                    INVENTARIO EN JUEGO
+                </div>
+
+                <h1 id="pv-home-title">
+                    Tu inventario,<br>
+                    <span>siempre bajo control.</span>
+                </h1>
+
+                <p>
+                    La colección en orden. Los datos a la vista.
+                    Gestiona tus videojuegos de PlayStation,
+                    Xbox y Nintendo desde un solo lugar.
+                </p>
+
+            {% else %}
+
+                <!-- VISTA CLIENTE Y VISITANTE -->
+                <div class="pv-home-kicker">
+                    <span class="pv-home-kicker-line"></span>
+                    TU PRÓXIMA AVENTURA
+                </div>
+
+                <h1 id="pv-home-title">
+                    Grandes juegos,<br>
+                    <span>nuevas aventuras.</span>
+                </h1>
+
+                <p>
+                    Descubre videojuegos de PlayStation, Xbox y Nintendo.
+                    Consulta los precios y la disponibilidad
+                    de cada título.
+                </p>
+
+            {% endif %}
+
+
+            <!-- BOTONES SEGÚN EL USUARIO -->
+            <div class="pv-home-hero-actions">
+
+                <a href="{% url 'inventario' %}"
+                   class="pv-home-btn pv-home-btn-primary">
+                    Explorar videojuegos
+                    <span aria-hidden="true">↗</span>
+                </a>
+
+                {% if user.is_staff %}
+
+                    <a href="{% url 'crear' %}"
+                       class="pv-home-btn pv-home-btn-ghost">
+                        + Nuevo videojuego
+                    </a>
+
+                {% elif user.is_authenticated %}
+
+                    <a href="{% url 'mis_compras' %}"
+                       class="pv-home-btn pv-home-btn-ghost">
+                        Mis compras
+                    </a>
+
+                {% else %}
+
+                    <a href="{% url 'registro' %}"
+                       class="pv-home-btn pv-home-btn-ghost">
+                        Crear cuenta
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+            <div class="pv-home-hero-foot">
+                <span class="pv-home-mini-square"></span>
+                CATÁLOGO FÍSICO
+                <span class="pv-home-separator">/</span>
+                PIXELVAULT 2026
+            </div>
+
+        </div>
+
+
+        <!-- ILUSTRACIÓN ORIGINAL DEL CONTROL -->
+        <div class="pv-home-hero-art">
+
+            <div class="pv-home-orbit pv-home-orbit-one"
+                 aria-hidden="true"></div>
+
+            <div class="pv-home-orbit pv-home-orbit-two"
+                 aria-hidden="true"></div>
+
+            <div class="pv-home-controller-stage"
+                 role="img"
+                 aria-label="Control de videojuegos sobre una composición de luces violetas">
+
+                <!-- Imagen opcional -->
+                <img class="pv-home-controller-photo"
+                     src="{% static 'control.png' %}"
+                     alt=""
+                     onload="this.nextElementSibling.style.display='none'"
+                     onerror="this.style.display='none'">
+
+                <!-- SVG ORIGINAL DE RESPALDO -->
+                <svg class="pv-home-controller-fallback"
+                     viewBox="0 0 620 390"
+                     aria-hidden="true"
+                     xmlns="http://www.w3.org/2000/svg">
+
+                    <defs>
+
+                        <linearGradient id="pvShell"
+                                        x1="0" y1="0"
+                                        x2="1" y2="1">
+                            <stop offset="0%" stop-color="#F5F1FF"/>
+                            <stop offset="46%" stop-color="#C6C1E7"/>
+                            <stop offset="100%" stop-color="#706999"/>
+                        </linearGradient>
+
+                        <linearGradient id="pvCenter"
+                                        x1="0" y1="0"
+                                        x2="1" y2="1">
+                            <stop offset="0%" stop-color="#30314B"/>
+                            <stop offset="100%" stop-color="#121422"/>
+                        </linearGradient>
+
+                        <linearGradient id="pvSide"
+                                        x1="0" y1="0"
+                                        x2="0" y2="1">
+                            <stop offset="0%" stop-color="#AAA5DD"/>
+                            <stop offset="100%" stop-color="#4A456F"/>
+                        </linearGradient>
+
+                        <filter id="pvGlow">
+                            <feGaussianBlur stdDeviation="17"/>
+                        </filter>
+
+                    </defs>
+
+                    <ellipse cx="313" cy="337"
+                             rx="211" ry="23"
+                             fill="#9B68FF"
+                             opacity="0.35"
+                             filter="url(#pvGlow)"/>
+
+                    <path d="M135 133 C103 139 81 180 66 226 L40 307 C27 347 68 369 98 335 L179 245 L439 245 L522 335 C550 369 595 346 581 307 L554 223 C535 163 507 135 464 130 C423 125 388 149 354 152 L268 152 C219 145 175 124 135 133Z"
+                          fill="url(#pvShell)"
+                          stroke="#F3E9FF"
+                          stroke-width="4"/>
+
+                    <path d="M178 149 C216 140 246 161 269 164 L357 164 C390 163 418 141 456 147 L495 193 L451 277 C422 298 382 266 356 239 L265 239 C232 267 190 293 158 273 L118 200Z"
+                          fill="url(#pvCenter)"/>
+
+                    <path d="M70 229 L46 309 C37 338 60 350 82 325 L159 243 L134 198Z"
+                          fill="url(#pvSide)"
+                          opacity=".75"/>
+
+                    <path d="M552 229 L573 311 C580 338 557 346 537 324 L459 243 L484 197Z"
+                          fill="url(#pvSide)"
+                          opacity=".72"/>
+
+                    <path d="M244 152 Q310 132 376 152 L371 205 Q311 217 250 206Z"
+                          fill="#494967"
+                          stroke="#8F8AB9"
+                          stroke-width="3"/>
+
+                    <path d="M262 165 Q310 153 357 166"
+                          fill="none"
+                          stroke="#9C8CEB"
+                          stroke-width="2"
+                          opacity=".7"/>
+
+                    <circle cx="228" cy="236" r="32"
+                            fill="#0A0D1B"
+                            stroke="#5C567B"
+                            stroke-width="4"/>
+
+                    <circle cx="228" cy="236" r="21"
+                            fill="#26283A"/>
+
+                    <circle cx="225" cy="232" r="8"
+                            fill="#43455E"/>
+
+                    <circle cx="393" cy="236" r="32"
+                            fill="#0A0D1B"
+                            stroke="#5C567B"
+                            stroke-width="4"/>
+
+                    <circle cx="393" cy="236" r="21"
+                            fill="#26283A"/>
+
+                    <circle cx="389" cy="232" r="8"
+                            fill="#43455E"/>
+
+                    <path d="M157 184 h14 v-15 h16 v15 h15 v16 h-15 v15 h-16 v-15 h-14Z"
+                          fill="#3F405C"
+                          stroke="#9790C1"
+                          stroke-width="2"/>
+
+                    <circle cx="468" cy="174" r="9"
+                            fill="#A78BFA"/>
+
+                    <circle cx="490" cy="194" r="9"
+                            fill="#5DDAE1"/>
+
+                    <circle cx="447" cy="194" r="9"
+                            fill="#EA93E3"/>
+
+                    <circle cx="468" cy="215" r="9"
+                            fill="#A9AEFF"/>
+
+                    <rect x="288" y="223"
+                          width="42" height="10" rx="5"
+                          fill="#8B7EC3"/>
+
+                    <circle cx="310" cy="249" r="7"
+                            fill="#B8A5FF"/>
+
+                    <path d="M124 137 Q205 108 267 145 M353 145 Q428 111 491 137"
+                          fill="none"
+                          stroke="#FFFFFF"
+                          stroke-width="5"
+                          opacity=".18"/>
+
+                </svg>
+
+            </div>
+
+            <div class="pv-home-hero-chip">
+                <span class="pv-home-chip-dot"></span>
+                CONTROL DIGITAL / EST. 2026
+            </div>
+
+            <div class="pv-home-corner pv-home-corner-tl"></div>
+            <div class="pv-home-corner pv-home-corner-br"></div>
+
+        </div>
+
+    </section>
+
+
+    <!-- INDICADORES REALES DEL INVENTARIO -->
+    <section class="pv-home-stats"
+             aria-label="Resumen del inventario">
+
+        <article class="pv-home-stat">
+
+            <div class="pv-home-stat-top">
+                <span>VIDEOJUEGOS</span>
+                <span class="pv-home-stat-symbol"
+                      aria-hidden="true">▦</span>
+            </div>
+
+            <strong>{{ cantidadJuegos }}</strong>
+
+            <p>Registros en el catálogo</p>
+
+            <span class="pv-home-stat-line"></span>
+
+        </article>
+
+
+        <article class="pv-home-stat">
+
+            <div class="pv-home-stat-top">
+                <span>UNIDADES DISPONIBLES</span>
+                <span class="pv-home-stat-symbol"
+                      aria-hidden="true">◫</span>
+            </div>
+
+            <strong>{{ unidades }}</strong>
+
+            <p>Copias físicas en stock</p>
+
+            <span class="pv-home-stat-line"></span>
+
+        </article>
+
+
+        <article class="pv-home-stat pv-home-stat-warning">
+
+            <div class="pv-home-stat-top">
+                <span>STOCK BAJO</span>
+                <span class="pv-home-stat-symbol"
+                      aria-hidden="true">△</span>
+            </div>
+
+            <strong>{{ cantidadBajo }}</strong>
+
+            <p>Juegos con menos de 5 copias</p>
+
+            <span class="pv-home-stat-line"></span>
+
+        </article>
+
+
+        <article class="pv-home-stat">
+
+            <div class="pv-home-stat-top">
+                <span>PLATAFORMAS</span>
+                <span class="pv-home-stat-symbol"
+                      aria-hidden="true">⬡</span>
+            </div>
+
+            <strong>{{ cantidadPlataformas }}</strong>
+
+            <p>Plataformas en el catálogo</p>
+
+            <span class="pv-home-stat-line"></span>
+
+        </article>
+
+    </section>
+
+
+    <!-- PANELES INFORMATIVOS -->
+    <section class="pv-home-panels"
+             aria-label="Información destacada">
+
+        <!-- STOCK BAJO -->
+        <article class="pv-home-panel pv-home-alert-panel">
+
+            <div class="pv-home-panel-header">
+
+                {% if user.is_staff %}
+
+                    <div>
+                        <p class="pv-home-panel-overline">
+                            SEGUIMIENTO
+                        </p>
+                        <h3>Atención de stock</h3>
+                    </div>
+
+                    <span class="pv-home-panel-counter">
+                        {{ cantidadBajo }} pendientes
+                    </span>
+
+                {% else %}
+
+                    <div>
+                        <p class="pv-home-panel-overline">
+                            DISPONIBILIDAD
+                        </p>
+                        <h3>Últimas unidades</h3>
+                    </div>
+
+                    <span class="pv-home-panel-counter">
+                        {{ cantidadBajo }} con stock limitado
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+            <div class="pv-home-panel-content">
+
+                {% for videojuego in stockBajo %}
+
+                    <div class="pv-home-alert-item">
+
+                        <div class="pv-home-cover">
+
+                            {% if videojuego.portada %}
+
+                                <img src="{{ videojuego.portada.url }}"
+                                     alt="Portada de {{ videojuego.titulo }}"
+                                     loading="lazy"
+                                     onerror="this.style.display='none'">
+
+                            {% endif %}
+
+                        </div>
+
+                        <div class="pv-home-alert-detail">
+
+                            <strong>{{ videojuego.titulo }}</strong>
+
+                            <span>{{ videojuego.plataforma }}</span>
+
+                            <small>
+                                Quedan {{ videojuego.stock }} unidades
+                            </small>
+
+                        </div>
+
+                        <span class="pv-home-warning-dot"
+                              aria-label="Stock bajo"></span>
+
+                    </div>
+
+                {% empty %}
+
+                    <div class="pv-home-empty">
+
+                        <span class="pv-home-empty-icon">✓</span>
+
+                        {% if user.is_staff %}
+
+                            <strong>Todo bajo control</strong>
+
+                            <p>No hay videojuegos con stock bajo.</p>
+
+                        {% else %}
+
+                            <strong>Catálogo disponible</strong>
+
+                            <p>
+                                No hay videojuegos con stock bajo
+                                en este momento.
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            <a class="pv-home-panel-link"
+               href="{% url 'inventario' %}">
+
+                {% if user.is_staff %}
+                    Revisar inventario
+                {% else %}
+                    Explorar videojuegos
+                {% endif %}
+
+                <span aria-hidden="true">↗</span>
+
+            </a>
+
+        </article>
+
+
+        <!-- CATÁLOGO -->
+        <article class="pv-home-panel pv-home-catalog-panel">
+
+            <div class="pv-home-panel-header">
+
+                <div>
+                    <p class="pv-home-panel-overline">
+                        TU COLECCIÓN
+                    </p>
+
+                    <h3>Un vistazo al catálogo</h3>
+                </div>
+
+                <span class="pv-home-panel-tag">
+                    DATOS REALES
+                </span>
+
+            </div>
+
+            <div class="pv-home-panel-content">
+
+                {% for videojuego in catalogo %}
+
+                    <div class="pv-home-catalog-item">
+
+                        <div class="pv-home-catalog-cover pv-home-cover">
+
+                            {% if videojuego.portada %}
+
+                                <img src="{{ videojuego.portada.url }}"
+                                     alt="Portada de {{ videojuego.titulo }}"
+                                     loading="lazy"
+                                     onerror="this.style.display='none'">
+
+                            {% endif %}
+
+                        </div>
+
+                        <div class="pv-home-catalog-detail">
+
+                            <strong>{{ videojuego.titulo }}</strong>
+
+                            <span>
+                                {{ videojuego.plataforma }}
+                                ·
+                                {{ videojuego.genero }}
+                            </span>
+
+                        </div>
+
+                        {% if videojuego.stock == 0 %}
+
+                            <span class="pv-home-stock pv-home-stock-out">
+                                Agotado
+                            </span>
+
+                        {% elif videojuego.stock < 5 %}
+
+                            <span class="pv-home-stock pv-home-stock-low">
+                                {{ videojuego.stock }} uds.
+                            </span>
+
+                        {% else %}
+
+                            <span class="pv-home-stock pv-home-stock-ok">
+                                {{ videojuego.stock }} uds.
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                {% empty %}
+
+                    <div class="pv-home-empty">
+
+                        <span class="pv-home-empty-icon">+</span>
+
+                        {% if user.is_staff %}
+
+                            <strong>Tu colección empieza aquí</strong>
+
+                            <p>
+                                Registra tu primer videojuego
+                                para verlo en este panel.
+                            </p>
+
+                            <a href="{% url 'crear' %}"
+                               class="pv-home-empty-action">
+                                Agregar videojuego ↗
+                            </a>
+
+                        {% else %}
+
+                            <strong>
+                                Próximamente, más videojuegos
+                            </strong>
+
+                            <p>
+                                Estamos preparando nuestro catálogo.
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            <a class="pv-home-panel-link"
+               href="{% url 'inventario' %}">
+
+                Ver catálogo completo
+
+                <span aria-hidden="true">↗</span>
+
+            </a>
+
+        </article>
+
+    </section>
+
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="pv-home-footer">
+
+        <span>
+            <span class="pv-home-footer-mark">◆</span>
+            PIXELVAULT
+            <span class="pv-home-footer-dim">
+                / VIDEOJUEGOS
+            </span>
+        </span>
+
+        <span class="pv-home-footer-dim">
+            Los indicadores reflejan los registros
+            disponibles en el catálogo.
+        </span>
+
+    </footer>
+
+</div>
+{% endblock %}
